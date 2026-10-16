@@ -1,9 +1,9 @@
 # Hosted hackathon demo
 
 Public sample demo: [recallready.onrender.com](https://recallready.onrender.com).
-The sample workflow is verified. The October 10 hosted AI call returned Nebius
-HTTP 402; restore account credit and rerun live extraction before treating the
-AI demonstration as ready. See [VALIDATION.md](VALIDATION.md).
+The sample workflow and live notice/receiving extraction were verified on
+October 16, 2026. Live AI uses NVIDIA Nemotron on Nebius Token Factory and
+requires the private judge code. See [VALIDATION.md](VALIDATION.md).
 
 The public sample drill needs no account. Live Nemotron extraction requires a
 judge access code. Both the Nebius key and the access code are runtime secrets,

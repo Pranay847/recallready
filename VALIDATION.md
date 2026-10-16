@@ -1,10 +1,10 @@
 # Validation record
 
-Validated locally on Windows with Node 24.11.1, September 6–8, October 6 and October 10, 2026.
+Validated locally on Windows with Node 24.11.1, September 6–8, October 6, October 10 and October 16, 2026.
 
 ## Automated checks
 
-`npm test`: **56 passing, 0 failing** (October 10), including the additional CSV checks published on October 8.
+`npm test`: **57 passing, 0 failing** (October 16), including the additional CSV checks and contiguous receipt-header evidence checks.
 
 Coverage includes exact product/lot decisions, missing and conflicting identifiers, initial and resolved drill totals, shipment links, malformed quantities and CSVs, source provenance, text-PDF extraction, image-only PDF rejection, local-host and origin checks, secret-free health responses, unconfigured inference, structured model-response handling, candidate invoice quantities, state restoration, stale analysis and export escaping.
 
@@ -16,7 +16,7 @@ Hosted-mode checks cover required HTTPS configuration, secret-free health output
 
 On October 6, the production frontend was checked in a browser through a local proxy running hosted mode: sample totals loaded, an incorrect judge code was rejected, the valid test code unlocked extraction, the extracted candidate required operator review, and refreshing cleared the unlock. This used a fixture provider response and does not establish live inference or public TLS availability.
 
-The Linux container build and startup checks passed in [GitHub Actions](https://github.com/Pranay847/recallready/actions/runs/37572183697). They verify health, the frontend, public sample access and blocked unauthenticated extraction.
+The updated Linux build and container startup checks passed in [GitHub Actions](https://github.com/Pranay847/recallready/actions/runs/38855911715). They verify health, the frontend, public sample access and blocked unauthenticated extraction.
 
 ## Public deployment check, October 10
 
@@ -26,10 +26,25 @@ The Linux container build and startup checks passed in [GitHub Actions](https://
 - Extraction without a judge code returned 401; the generated judge code unlocked the browser session.
 - The initial sample showed 42 warehouse cartons, 52 dispatched cartons, 3 customers and 1 gap. Verifying INV-103 changed this to 54 / 60 / 4 / 0.
 - The reviewed HTML packet downloaded successfully and retained the resolved record, affected quantities, customer drafts and synthetic-data label.
-- A live fictional recall notice reached Nebius but returned HTTP 402. No candidate was produced or silently substituted. Hosted notice inference and receiving-document inference remain blocked pending the account's credit/billing resolution.
+- A live fictional recall notice reached Nebius but returned HTTP 402. No candidate was produced or silently substituted. This account issue was resolved before the successful October 16 checks below.
 - A regression check covers the clearer credit-recovery message in both extraction paths, with no retries or provider response details exposed.
 
 Render's idle startup delay was observed. No paid hosting or account top-up was purchased.
+
+## Hosted live extraction, October 16
+
+The Nebius account displayed a positive balance but had stopped usage after its trial expired. After the account owner enabled continued usage, direct Nebius calls and the hosted browser workflow succeeded using `nvidia/nemotron-3-super-120b-a12b`.
+
+| Hosted check | Observed result |
+|---|---|
+| Fictional Harbor Mill recall notice | Product, brand, SKU HM-SES-40, lots HM-260901-A / HM-260901-B and date 2026-10-16 proposed correctly; unknown UPC blank; exact source quote; 3.9 seconds and 1,145 tokens |
+| Fictional receiving record | Receipt HM-REC-01, SKU HM-SES-40, lot HM-260901-A, Chicago Dock A and 20 received cartons proposed; exact contiguous quote includes header and line; 9.4 seconds and 2,636 tokens |
+| Receiving review controls | Current warehouse cartons remained blank. Import stayed disabled until operator confirmation. Proposed product/brand fields still needed operator cleanup. |
+| Deployment | Receiving-prompt improvement `e104171` deployed successfully on Render Free; quote/identifier validation remains enforced |
+
+The first direct receiving attempt was rejected because its ID was not supported by the quoted evidence. The prompt was clarified to require header identifiers inside the same unchanged, contiguous quote as the line item. A subsequent direct call and the hosted call passed; no validation was removed. Both notice and inventory candidates remained unconfirmed, and the browser checks were canceled without replacing the sample case.
+
+These are individual fictional scenarios with measured runtime usage, not a held-out accuracy benchmark. Direct-call evidence and screenshots are available in [docs/verification](docs/verification/).
 
 ## Completed browser checks
 
@@ -60,9 +75,9 @@ The parser accepts one complete outer Markdown code fence while retaining normal
 
 ## Limits of this evidence
 
-- Live notice extraction was verified for one fictional scenario. Live receiving-document extraction remains unverified. External model responses are controlled fixtures in automated tests; this is not a model-quality benchmark.
+- Live notice and receiving extraction were verified on individual fictional scenarios. Receiving field cleanup was still necessary. External model responses are controlled fixtures in automated tests; this is not a model-quality benchmark.
 - The sample is fictional. No real distributor pilot, timing study, accuracy benchmark or customer validation has occurred.
-- Image-only PDF OCR, photo/vision intake and Tavily are not implemented. The hosted sample was verified; hosted live inference still needs a successful run after the credit issue is resolved.
+- Image-only PDF OCR, photo/vision intake and Tavily are not implemented. Broader live evaluation and operator validation remain to be completed.
 - This is a prototype, not a certification of food safety or production readiness.
 
 `sample-response.html` is the actual response downloaded during the synthetic drill. Its operator-review flag and hold confirmation are test actions, not real business actions. `preview.png` shows the initial local sample workspace.

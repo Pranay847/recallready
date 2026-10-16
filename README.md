@@ -6,7 +6,7 @@ An early prototype for independent food distributors, runnable locally or as a h
 
 **[Open the public demo](https://recallready.onrender.com)** · [Source and verification](https://github.com/Pranay847/recallready)
 
-The fictional sample drill is open to everyone. Render Free can take about a minute to wake after inactivity. Live extraction requires the separately supplied judge code and available Nebius credit. The October 10 live check reached Nebius but returned HTTP 402; successful hosted inference remains pending account credit. See [VALIDATION.md](VALIDATION.md).
+The fictional sample drill is open to everyone. Render Free can take about a minute to wake after inactivity. Live extraction requires the separately supplied judge code and available Nebius credit. Both recall-notice and receiving-document extraction were verified through the public demo on October 16, 2026. Results remain candidates for operator review. See [VALIDATION.md](VALIDATION.md).
 
 ## Run
 
@@ -61,7 +61,7 @@ In **Source records**:
 
 The browser sends document text to Nebius only when you explicitly request extraction. PDF text extraction and CSV import run on the app server, without a model call. With the local setup this is your computer; on a hosted demo, uploads are processed by the hosting service. Image-only scans and label photos are not supported in this build. AI output is unconfirmed candidate data, and quoted evidence must occur in the source document.
 
-On September 8, 2026, a live Nemotron notice extraction was verified through the browser using a fictional Harbor Mill notice: product, brand, SKU, two explicit lots and date matched the input, missing UPC remained blank, and operator confirmation was required. The request includes the complete schema in both the system prompt and response format. Live receiving-document extraction and a broader model-quality benchmark remain to be completed. Automated tests use controlled responses at the external HTTP boundary.
+On October 16, 2026, live Nemotron notice and receiving-document extraction were verified through the hosted browser workflow using fictional Harbor Mill records. The notice proposed the explicit identifiers, two lots and date; an unknown UPC remained blank. The receiving candidate quoted its receipt header and line, proposed 20 received cartons, and required separate entry of current warehouse stock. Product and brand fields needed operator cleanup in the receiving example. These are individual workflow checks; a broader model-quality benchmark remains to be completed. Automated tests use controlled responses at the external HTTP boundary.
 
 ## Input files
 
@@ -132,6 +132,6 @@ Tests cover matching and quantities, unknown/conflicting evidence, linked shipme
 
 ## Before a hackathon submission
 
-This prototype is not yet a completed hackathon submission. The public sample demo and source repository are available. Follow `HACKATHON_PLAN.md` to restore and verify hosted live inference, evaluate it more broadly, conduct a real operator pilot, and record the video under three minutes. No messages to operators or customers, or real warehouse actions, have been performed.
+This prototype is not yet a completed hackathon submission. The public sample demo, source repository and hosted live-inference checks are available. Follow `HACKATHON_PLAN.md` to evaluate the model more broadly, conduct a real operator pilot, record the video under three minutes and finish the submission entry. No messages to operators or customers, or real warehouse actions, have been performed.
 
 MIT licensed. The interface uses Lucide icons (ISC license) and DM Sans via Google Fonts with system-font fallbacks. Text rendering still works without the font service.

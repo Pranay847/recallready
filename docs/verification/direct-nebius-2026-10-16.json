@@ -1,0 +1,71 @@
+{
+  "date": "2026-10-16",
+  "route": "Direct Nebius call using the local environment key; not a hosted-app verification",
+  "results": [
+    {
+      "kind": "notice",
+      "providerStatus": 200,
+      "ok": true,
+      "usage": {
+        "model": "nvidia/nemotron-3-super-120b-a12b",
+        "latencyMs": 4111,
+        "promptTokens": 423,
+        "completionTokens": 781
+      },
+      "pendingReview": true,
+      "candidate": {
+        "product": "Sesame Oat Bars, 40g",
+        "brand": "Harbor Mill Foods",
+        "sku": "HM-SES-40",
+        "upc": "",
+        "lotCodes": [
+          "HM-260901-A",
+          "HM-260901-B"
+        ],
+        "reason": "These products may contain peanuts that are not declared on the label.",
+        "date": "2026-10-16",
+        "instructions": "Stop selling affected lots, segregate remaining stock, and identify customers who received them.",
+        "source": {
+          "name": "fictional-notice.txt",
+          "text": "These products may contain peanuts that are not declared on the label."
+        },
+        "confirmed": false
+      }
+    },
+    {
+      "kind": "inventory",
+      "providerStatus": 200,
+      "ok": false,
+      "error": "AI extraction id could not be verified in the source quote"
+    },
+    {
+      "kind": "inventory",
+      "providerStatus": 200,
+      "ok": true,
+      "usage": {
+        "model": "nvidia/nemotron-3-super-120b-a12b",
+        "latencyMs": 8545,
+        "promptTokens": 690,
+        "completionTokens": 1732
+      },
+      "pendingReview": true,
+      "candidate": [
+        {
+          "id": "HM-REC-01",
+          "product": "Harbor Mill Foods Sesame Oat Bars",
+          "brand": "Harbor Mill Foods",
+          "sku": "HM-SES-40",
+          "upc": "",
+          "lot": "HM-260901-A",
+          "quantity": 20,
+          "unit": "cartons",
+          "location": "Chicago Dock A",
+          "source": {
+            "name": "fictional-receiving.txt",
+            "text": "Receipt HM-REC-01, dated 2026-10-16.\nHarbor Mill Foods Sesame Oat Bars, 40g, SKU HM-SES-40, lot HM-260901-A: 20 cartons received at Chicago Dock A."
+          }
+        }
+      ]
+    }
+  ]
+}
