@@ -45,6 +45,20 @@ test('invoice unknown quantities and missing lots remain unknown without convers
   }
 });
 
+test('header identifiers need a contiguous quote containing the header and receiving line', async () => {
+  const header = 'Receipt HM-REC-01, dated 2026-10-16.';
+  const line = 'Cedar Sesame Bar SKU S-1 UPC 001 lot L-7: 20 cartons received at Dock A.';
+  const document = `${header}\nReceiving record follows.\n${line}`;
+  const candidate = { ...record(), id: 'HM-REC-01', quantity: 20, source: { name: 'input.txt', text: document, row: null } };
+  const result = await extract({ records: [candidate] }, { text: document });
+  assert.equal(result.pendingReview, true);
+  assert.equal(result.records[0].id, 'HM-REC-01');
+  assert.equal(result.records[0].quantity, 20);
+  for (const quote of [line, `${header}\n${line}`]) {
+    await assert.rejects(extract({ records: [{ ...candidate, source: { ...candidate.source, text: quote } }] }, { text: document }), error => error.status === 422);
+  }
+});
+
 test('invoice rejects unverified source quotes, invalid quantities, malformed shapes, and too many rows', async () => {
   for (const candidate of [
     { records: [{ ...record(), source: { ...record().source, text: 'invented quote' } }] },
