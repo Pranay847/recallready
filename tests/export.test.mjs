@@ -39,3 +39,30 @@ test('customer drafts group case and whitespace variants but exclude unresolved 
   assert.equal(groups[0].quantity,24);
   assert.equal(groups[0].name,'Lakeview Market');
 });
+
+test('hold status only reports a hold for affected records with a confirmed action',()=>{
+  const affected={...analysis,results:[{...analysis.results[0],status:'affected'}]};
+  assert.ok(exportManifest(caseData,affected).includes('Practice hold recorded'));
+  assert.ok(exportManifest({...caseData,mode:'uploaded'},affected).includes('Operator hold recorded'));
+  assert.ok(exportManifest({...caseData,actions:{}},affected).includes('No hold confirmation'));
+  const reviewCsv=exportManifest(caseData,analysis);
+  assert.ok(reviewCsv.includes('No hold confirmation'));
+  assert.ok(!reviewCsv.includes('hold recorded'));
+});
+
+test('manifest has BOM, CRLF rows, doubled quotes and neutralises indented or tab-led formulas',()=>{
+  const records=[{...caseData.records[0],product:'  =1+1',location:'\tcmd',brand:'Say "hi"'}];
+  const csv=exportManifest({...caseData,records},analysis);
+  assert.ok(csv.startsWith('﻿"record_id"'));
+  assert.ok(csv.endsWith('\r\n'));
+  assert.equal(csv.split('\r\n').length,3);
+  assert.ok(csv.includes(`"'  =1+1"`));
+  assert.ok(csv.includes(`"'\tcmd"`));
+  assert.ok(csv.includes('"Say ""hi"""'));
+});
+
+test('exports refuse an analysis that references records missing from the inventory',()=>{
+  const stale={...analysis,results:[{...analysis.results[0],id:'GONE'}]};
+  assert.throws(()=>exportManifest(caseData,stale),/Run the trace again/);
+  assert.throws(()=>exportReport(caseData,stale),/Run the trace again/);
+});
