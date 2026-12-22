@@ -56,6 +56,19 @@ test('same UPC with a conflicting SKU is held for review', () => {
   assert.equal(result.status, 'review');
 });
 
+test('UPC that differs only in formatting or zero padding is held for review, not excluded', () => {
+  for (const upc of ['012345678905', '12345678905', '0 12345 67890 5', '00-012345-678905']) {
+    const drill = createDemoCase();
+    Object.assign(drill.records[0], { sku: '', upc });
+    const result = analyzeCase(drill).results.find(({ id }) => id === 'INV-101');
+    assert.equal(result.status, 'review', upc);
+    assert.match(result.reason, /leading zeros/);
+  }
+  const drill = createDemoCase();
+  Object.assign(drill.records[0], { sku: '', upc: '012345678912' });
+  assert.equal(analyzeCase(drill).results.find(({ id }) => id === 'INV-101').status, 'excluded');
+});
+
 test('unconfirmed notice holds every record for review before using notice identifiers', () => {
   const drill = createDemoCase();
   drill.notice.confirmed = false;

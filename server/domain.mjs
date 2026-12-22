@@ -1,5 +1,10 @@
 const normalize = (value) => typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-US') : '';
 const hasText = (value) => typeof value === 'string' && value.trim().length > 0;
+// Digits of a GTIN/UPC without separators or zero padding, or null when it is not purely numeric.
+const gtinDigits = (value) => {
+  const compact = value.replace(/[\s-]/g, '');
+  return /^\d+$/.test(compact) ? compact.replace(/^0+/, '') : null;
+};
 
 function fail(message) {
   throw new TypeError(message);
@@ -88,7 +93,12 @@ function identityStatus(record, notice) {
     if (upcComparable && recordUpc !== noticeUpc) return ['review', 'SKU matches, but UPC conflicts'];
     return ['match', 'Exact SKU match'];
   }
-  if (upcComparable && recordUpc !== noticeUpc) return ['excluded', 'UPC does not match the notice'];
+  if (upcComparable && recordUpc !== noticeUpc) {
+    const recordDigits = gtinDigits(recordUpc);
+    // UPC-A vs GTIN-14 padding or spacing is not evidence of a different product.
+    if (recordDigits !== null && recordDigits === gtinDigits(noticeUpc)) return ['review', 'UPC differs only in spacing, hyphens or leading zeros'];
+    return ['excluded', 'UPC does not match the notice'];
+  }
   if (skuComparable && recordSku !== noticeSku) return ['review', 'SKU differs and no UPC comparison can safely establish identity'];
 
   const product = normalize(record.product);
