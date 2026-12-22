@@ -65,3 +65,10 @@ test('CSV import skips blank lines, tolerates extra columns, and reports rows af
   assert.equal('note' in shipments[0], false);
   assert.throws(() => importCsv('shipments', 's.csv', `${text}S-2,R-1,B,x,\n`), /quantity at row 6/);
 });
+
+test('CSV import skips delimiter-only rows from spreadsheet exports but still rejects partial rows', () => {
+  const text = 'id,recordId,customer,quantity\r\nS-1,R-1,A,1\r\n,,,\r\n , ,,\r\n,,\r\nS-2,R-1,B,2\r\n,,,\r\n';
+  const { shipments } = importCsv('shipments', 's.csv', text);
+  assert.deepEqual(shipments.map(({ id, source }) => [id, source.row]), [['S-1', 2], ['S-2', 6]]);
+  assert.throws(() => importCsv('shipments', 's.csv', 'id,recordId,customer,quantity\n,R-1,,'), /id at row 2 is required/);
+});

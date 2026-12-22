@@ -99,6 +99,8 @@ export function importCsv(kind, filename, text) {
   const entities = [];
   const ids = new Set();
   for (const parsed of rows.slice(1)) {
+    // Spreadsheet exports pad blank rows with delimiters (',,,'); like blank lines they carry no record.
+    if (parsed.cells.every((cell) => cell.trim() === '')) continue;
     if (parsed.cells.length !== headers.length) csvError(`row ${parsed.row} has ${parsed.cells.length} columns; expected ${headers.length}`);
     const fields = Object.fromEntries(headers.map((header, index) => [header, parsed.cells[index].trim()]));
     if (!fields.id) csvError(`id at row ${parsed.row} is required`);
