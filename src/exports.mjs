@@ -2,7 +2,9 @@ import { provenanceOf, provenanceLabel } from './case-state.mjs';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const label = status => ({ affected: 'Affected', review: 'Needs verification', excluded: 'Outside this recall' }[status] || 'Needs verification');
-const effectiveLot = (data, row) => data.resolutions?.[row.id]?.lot || row.lot || 'Not recorded';
+// Own keys only: a record id like 'constructor' must not pick up Object.prototype members.
+const resolutionOf = (data, id) => data.resolutions && Object.hasOwn(data.resolutions, id) ? data.resolutions[id] : undefined;
+const effectiveLot = (data, row) => resolutionOf(data, row.id)?.lot || row.lot || 'Not recorded';
 const sourceHtml = source => `<div class="source"><strong>${escape(source.name)}${source.row ? ` · row ${escape(source.row)}` : ''}</strong><pre>${escape(source.text)}</pre></div>`;
 const holdStatus = (data, result) => result.status === 'affected' && data.actions?.[result.id] === true ? (data.mode === 'sample' ? 'Practice hold recorded' : 'Operator hold recorded') : 'No hold confirmation';
 
@@ -34,7 +36,7 @@ export function exportReport(data, analysis, reviewed = false) {
   }).join('');
   const evidence = analysis.results.map(result => {
     const row = byId.get(result.id);
-    const resolution = data.resolutions?.[row.id];
+    const resolution = resolutionOf(data, row.id);
     return `<article><h3>${escape(row.id)} · ${label(result.status)}</h3><p>${escape(result.reason)}</p><p>Effective lot: <strong>${escape(effectiveLot(data,row))}</strong>. ${row.quantity} cartons currently in warehouse.</p>${resolution ? `<p>Operator verification: ${escape(resolution.source)}<br><small>Recorded ${escape(resolution.confirmedAt)}</small></p>` : ''}${result.evidence.map(sourceHtml).join('')}${result.shipments.length ? `<h4>Linked shipments${result.status === 'review' ? ' — determination unresolved' : ''}</h4><table><thead><tr><th>Shipment</th><th>Customer</th><th>Cartons</th></tr></thead><tbody>${result.shipments.map(s => `<tr><td>${escape(s.id)}</td><td>${escape(s.customer)}</td><td>${s.quantity}</td></tr>`).join('')}</tbody></table>${result.shipments.map(s => sourceHtml(s.source)).join('')}` : '<p>No linked shipment records.</p>'}</article>`;
   }).join('');
   const drafts = customerGroups(analysis.results).map(customer => `<article><h3>${escape(customer.name)} · ${customer.quantity} cartons</h3><p><strong>Draft only — not sent</strong></p><p>Please review your receipt of ${escape(data.notice.product)} from ${escape(data.notice.brand)}. Our shipment records link ${customer.quantity} cartons to the lots listed in the recall notice. Please follow the supplier’s instructions and confirm the quantities you can account for.</p><p>Supplier instructions: ${escape(data.notice.instructions)}</p><p>Linked inventory records: ${escape([...customer.records].join(', '))}</p></article>`).join('');
@@ -65,7 +67,7 @@ export function exportManifest(data, analysis) {
   const rows = analysis.results.map(result => {
     const row = byId.get(result.id);
     if (!row) throw new Error('Analysis does not match the current inventory. Run the trace again.');
-    return [row.id,row.product,row.brand,row.sku,row.upc,effectiveLot(data,row),row.quantity,row.location,label(result.status),result.reason,holdStatus(data,result),data.resolutions?.[row.id]?.source || '',provenanceOf(data).inventory];
+    return [row.id,row.product,row.brand,row.sku,row.upc,effectiveLot(data,row),row.quantity,row.location,label(result.status),result.reason,holdStatus(data,result),resolutionOf(data, row.id)?.source || '',provenanceOf(data).inventory];
   });
   return '\uFEFF' + [headers,...rows].map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }

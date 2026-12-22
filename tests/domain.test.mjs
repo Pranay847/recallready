@@ -42,6 +42,15 @@ test('operator resolution supplies evidence and produces the resolved drill tota
   assert.ok(resolved.evidence.some(({ name }) => name === 'Operator resolution'));
 });
 
+test('record ids that name Object.prototype members get no phantom operator resolution', () => {
+  const drill = createDemoCase();
+  drill.records[2].id = 'constructor';
+  for (const shipment of drill.shipments) if (shipment.recordId === 'INV-103') shipment.recordId = 'constructor';
+  const result = analyzeCase(drill).results.find(({ id }) => id === 'constructor');
+  assert.equal(result.status, 'review');
+  assert.equal(result.evidence.some(({ name }) => name === 'Operator resolution'), false);
+});
+
 test('lot punctuation is meaningful and is never fuzzily cleared', () => {
   const drill = createDemoCase();
   drill.records[0].lot = 'CV26080101';

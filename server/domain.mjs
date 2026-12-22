@@ -131,7 +131,7 @@ export function analyzeCase(value) {
   const recallCase = validateCase(value);
   const shipmentsByRecord = new Map(recallCase.records.map(({ id }) => [id, []]));
   for (const shipment of recallCase.shipments) shipmentsByRecord.get(shipment.recordId).push(shipment);
-  const results = recallCase.records.map((record) => analyzeRecord(record, recallCase.notice, recallCase.resolutions[record.id], shipmentsByRecord.get(record.id)));
+  const results = recallCase.records.map((record) => analyzeRecord(record, recallCase.notice, Object.hasOwn(recallCase.resolutions, record.id) ? recallCase.resolutions[record.id] : undefined, shipmentsByRecord.get(record.id)));
   const byId = new Map(recallCase.records.map((record) => [record.id, record]));
   const affected = results.filter(({ status }) => status === 'affected');
   const review = results.filter(({ status }) => status === 'review');

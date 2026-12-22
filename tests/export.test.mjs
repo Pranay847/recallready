@@ -66,3 +66,11 @@ test('exports refuse an analysis that references records missing from the invent
   assert.throws(()=>exportManifest(caseData,stale),/Run the trace again/);
   assert.throws(()=>exportReport(caseData,stale),/Run the trace again/);
 });
+test('report and manifest ignore inherited properties when a record id is toString', () => {
+  const data = { ...caseData, records: [{ ...caseData.records[0], id: 'toString', lot: '' }], shipments: [], resolutions: {}, actions: {} };
+  const result = { ...analysis.results[0], id: 'toString', shipments: [] };
+  const html = exportReport(data, { ...analysis, results: [result] }, true);
+  assert.ok(!html.includes('Operator verification'));
+  assert.ok(html.includes('Not recorded'));
+  assert.ok(!exportManifest(data, { ...analysis, results: [result] }).includes('function'));
+});
